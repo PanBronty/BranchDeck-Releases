@@ -33,14 +33,15 @@ Grab a build from the **[latest release](https://github.com/PanBronty/BranchDeck
 | 📦 | **`BranchDeck-…-setup.exe`** | Most people on Windows | Guided install into a folder you choose, Start menu shortcut, clean uninstall, and in-app updates on demand. |
 | 🎒 | **`BranchDeck-…-portable.exe`** | Trying it without installing | One executable, run it from anywhere. Replace it by hand when a newer version appears. |
 | 🐧 | **`BranchDeck-….AppImage`** | Most people on Linux | `chmod +x` it and run it from anywhere, with the same in-app updates as the Windows installer. |
-| 📥 | **`BranchDeck-…-amd64.deb`** | Debian and Ubuntu | `sudo apt install ./BranchDeck-…-amd64.deb`. Your package manager owns it, so it installs the next version too. |
+| 📥 | **`BranchDeck-…-amd64.deb`** | Debian and Ubuntu | `sudo apt install ./BranchDeck-…-amd64.deb`. To update, download the newer package from here and install it the same way. |
 
-**Requirements:** Windows 10 or 11 (x64) or a 64-bit Linux desktop, and Git —
+**Requirements:** Windows 10 or 11 (x64) or an x86-64 Linux desktop, and Git —
 [Git for Windows](https://git-scm.com/download/win), or your distribution's package. BranchDeck drives your
-existing Git rather than shipping its own. No account and no administrator rights are needed.
+existing Git rather than shipping its own. No account is needed, and no
+administrator rights either, except to install the `.deb` or a missing system package.
 
-On a Linux distribution that no longer ships FUSE 2, the AppImage needs `sudo apt install libfuse2` — or run
-it once with `--appimage-extract-and-run` if you would rather not install anything.
+On a Linux distribution that no longer ships FUSE 2, the AppImage needs `sudo apt install libfuse2`
+(`libfuse2t64` on Ubuntu 24.04 and newer) — or start it with `--appimage-extract-and-run` every time if you would rather not install anything.
 
 <br>
 
@@ -100,14 +101,14 @@ Clone everything an account has that this machine does not, and fast-forward eve
 
 ### 🔒 Local-first, by design
 
-No telemetry and no BranchDeck cloud service. Tokens live in Windows' encrypted credential storage, and never enter the renderer process.
+No telemetry and no BranchDeck cloud service. Tokens are encrypted by your operating system's credential storage, and never enter the renderer process.
 
 </td>
 <td valign="top">
 
 ### ✍️ Commit messages from a local model
 
-Optional and off until you fetch the model — a one-time ~2.1 GB download, checksum-verified on arrival. After that it runs on your machine: the diff never leaves it.
+Optional and off until you fetch a model — a one-time download of 2.6 to 7.0 GB, checksum-verified on arrival. After that it runs on your machine: the diff never leaves it.
 
 </td>
 </tr>
@@ -121,7 +122,7 @@ Every build ships with a matching `.sha256` file. Download both, then run this i
 folder they landed in:
 
 ```powershell
-Get-ChildItem BranchDeck-1.1.1-*.exe | ForEach-Object {
+Get-ChildItem BranchDeck-1.1.2-*.exe | ForEach-Object {
     $expected = ((Get-Content "$($_.Name).sha256") -split ' ')[0]
     $actual   = (Get-FileHash $_ -Algorithm SHA256).Hash
     if ($actual -eq $expected) { "OK        $($_.Name)" } else { "MISMATCH  $($_.Name)" }
@@ -131,7 +132,7 @@ Get-ChildItem BranchDeck-1.1.1-*.exe | ForEach-Object {
 On Linux the `.sha256` file is in the format `sha256sum` already reads:
 
 ```bash
-sha256sum -c BranchDeck-1.1.1.AppImage.sha256 BranchDeck-1.1.1-amd64.deb.sha256
+sha256sum -c BranchDeck-1.1.2.AppImage.sha256 BranchDeck-1.1.2-amd64.deb.sha256
 ```
 
 Every line should say `OK`. A `MISMATCH` means the download is damaged or was tampered with — fetch it again
@@ -152,8 +153,8 @@ update controls at the end of **Settings › General**, and your repositories an
 
 Which copies update themselves follows from how you installed them: the Windows installer and the Linux
 AppImage do, because each is a single file BranchDeck can replace. A portable build is updated by replacing
-its executable, and a `.deb` by your package manager — both say so in the update controls rather than
-offering a button that cannot work.
+its executable, and a `.deb` by downloading the newer package from this page and installing it — both say so in the
+update controls rather than offering a button that cannot work. Neither announces a new version, so check this page.
 
 <br>
 
@@ -180,9 +181,10 @@ Generating a commit message afterwards runs entirely on your machine. The diff i
 
 <br>
 
-A single quantised [Qwen2.5-Coder-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct-GGUF)
-file, about **2.1 GB**, fetched from Hugging Face only when you turn the feature on. BranchDeck checks its size
-and SHA-256 before using it and refuses a damaged download. The runtime that executes it ships inside the
+One quantised [Gemma 4](https://ai.google.dev/gemma) model file, fetched from Hugging Face only when you turn the
+feature on. BranchDeck picks the size that fits your graphics card: 12B (**7.0 GB**), E4B (**4.2 GB**) or E2B
+(**2.6 GB**). It checks the size and SHA-256 before using the file and refuses a damaged download. On Windows
+you can also use a GGUF model of your own. The runtime that executes it ships inside the
 installer, so once the file is there the feature works offline. Leave it off and nothing is downloaded.
 
 </details>
@@ -204,5 +206,5 @@ with its manifest and `.sha256`: the corresponding source of Electron, Chromium,
 patches and rebuild/replacement instructions. Take the one from the same release as your build.
 
 Found a bug? **Help → Copy diagnostics** inside the application, then email the result — with a note about what
-you were doing — to **[support@branchdeck.dev](mailto:support@branchdeck.dev)**. It carries version numbers
-and recent crash kinds, but no tokens, account names, or repository paths.
+you were doing — to **[support@branchdeck.dev](mailto:support@branchdeck.dev)**. It carries version numbers,
+the names of the services you connected and recent crash kinds, but no tokens, account names, or repository paths.
